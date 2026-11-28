@@ -1,0 +1,48 @@
+{
+  "contract": {
+    "name": "reserve_last_item",
+    "inputs": {
+      "stock": ["available", "empty"],
+      "request": ["valid", "invalid"]
+    },
+    "outputs": {
+      "result": ["reserved", "sold_out", "invalid_request"],
+      "stock": ["empty", "available"]
+    },
+    "rules": [
+      {
+        "when": {"stock": "available", "request": "valid"},
+        "ensures": {"result": "reserved", "stock": "empty"}
+      },
+      {
+        "when": {"stock": "empty", "request": "valid"},
+        "ensures": {"result": "sold_out", "stock": "empty"}
+      },
+      {
+        "when": {"stock": "available", "request": "invalid"},
+        "ensures": {"result": "invalid_request", "stock": "available"}
+      },
+      {
+        "when": {"stock": "empty", "request": "invalid"},
+        "ensures": {"result": "invalid_request", "stock": "empty"}
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "reserving_consumes_the_last_item",
+      "given": {"stock": "available", "request": "valid"},
+      "expect": {"result": "reserved", "stock": "empty"}
+    },
+    {
+      "name": "a_second_reservation_sees_empty_stock",
+      "given": {"stock": "empty", "request": "valid"},
+      "expect": {"result": "sold_out", "stock": "empty"}
+    },
+    {
+      "name": "invalid_request_preserves_stock",
+      "given": {"stock": "available", "request": "invalid"},
+      "expect": {"result": "invalid_request", "stock": "available"}
+    }
+  ]
+}
